@@ -195,9 +195,9 @@ static inline LibosPrintfArgument LibosPrintfArgumentS64(NvS64 i) {
         LIBOS_MACRO_PASTE_EVAL(LIBOS_LOG_BUILD_, LIBOS_MACRO_GET_COUNT(__VA_ARGS__)), __VA_ARGS__)
 
 // Defines for clients that cannot include nvprintf.h
-#define LOG_LEVEL_INFO    1
-#define LOG_LEVEL_NOTICE  2
-#define LOG_LEVEL_WARNING 3
+#define LOG_LEVEL_INFO    4
+#define LOG_LEVEL_NOTICE  4
+#define LOG_LEVEL_WARNING 4
 #define LOG_LEVEL_ERROR   4
 
 #if defined(NVRM) && !defined(NVOC)

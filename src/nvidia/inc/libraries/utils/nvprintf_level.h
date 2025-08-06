@@ -27,13 +27,13 @@
 /// @defgroup NV_PRINTF_LEVELS Printf verbosity levels
 /// @{
 /// @brief Prints at this level are discarded
-#define LEVEL_SILENT   0x0
+#define LEVEL_SILENT   0x4
 /// @brief Verbose debug logging level        (e.g. signaling function entry)
-#define LEVEL_INFO     0x1
+#define LEVEL_INFO     0x4
 /// @brief Standard debug logging level       (e.g. Illegal ctrcall call)
-#define LEVEL_NOTICE   0x2
+#define LEVEL_NOTICE   0x4
 /// @brief Warning logging level              (e.g. feature not supported)
-#define LEVEL_WARNING  0x3
+#define LEVEL_WARNING  0x4
 /// @brief Error logging level                (e.g. resource allocation failed)
 #define LEVEL_ERROR    0x4
 /// @brief Recoverable HW error               (e.g. RC events)

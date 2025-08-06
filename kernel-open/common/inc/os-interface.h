@@ -243,10 +243,10 @@ extern NvBool os_imex_channel_is_supported;
  * ---------------------------------------------------------------------------
  */
 
-#define NV_DBG_INFO       0x0
-#define NV_DBG_SETUP      0x1
-#define NV_DBG_USERERRORS 0x2
-#define NV_DBG_WARNINGS   0x3
+#define NV_DBG_INFO       0x4
+#define NV_DBG_SETUP      0x4
+#define NV_DBG_USERERRORS 0x4
+#define NV_DBG_WARNINGS   0x4
 #define NV_DBG_ERRORS     0x4
 
 

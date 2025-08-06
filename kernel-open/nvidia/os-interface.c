@@ -613,6 +613,7 @@ NV_STATUS NV_API_CALL os_alloc_mem(
     NvU64 size
 )
 {
+    //nv_printf(NV_DBG_ERRORS, "OMNI os_alloc_mem size = %lld\n", size);
     NvU64 original_size = size;
     unsigned long alloc_size;
 

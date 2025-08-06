@@ -3374,6 +3374,7 @@ osIovaMap
 
     if (!bIsBar0 && (!bIsFbOffset || bIsIndirectPeerMapping))
     {
+        NV_PRINTF(LEVEL_INFO, "OMNI osIovaMap dma map alloc\n");
         status = nv_dma_map_alloc(
                     osGetDmaDeviceForMemDesc(nv, pIovaMapping->pPhysMemDesc),
                     osPageCount,
@@ -3391,6 +3392,7 @@ osIovaMap
     }
     else if (peer != nv)
     {
+        NV_PRINTF(LEVEL_INFO, "OMNI osIovaMap peer\n");
         status = nv_dma_map_peer(nv->dma_dev, peer->dma_dev, bIsBar0 ? 0 : 1,
                                  osPageCount, &pIovaMapping->iovaArray[0]);
         if (status != NV_OK)

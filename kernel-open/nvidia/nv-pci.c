@@ -780,6 +780,8 @@ nv_pci_probe
     nv->ats_support = nvl->pci_dev->ats_enabled;
 #endif
 
+    nv_printf(NV_DBG_SETUP, "OMNI ATS supported status: %d\n", nv->ats_support);
+
     if (pci_devid_is_self_hosted(pci_dev->device))
     {
         nv_init_coherent_link_info(nv);

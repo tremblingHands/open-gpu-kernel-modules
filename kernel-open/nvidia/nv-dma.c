@@ -378,6 +378,7 @@ NV_STATUS NV_API_CALL nv_dma_map_sgt(
     void           **priv
 )
 {
+    //dump_stack();
     NV_STATUS status;
     nv_dma_map_t *dma_map = NULL;
 
@@ -455,6 +456,7 @@ static NV_STATUS NV_API_CALL nv_dma_map_pages(
     void           **priv
 )
 {
+    //dump_stack();
     NV_STATUS status;
     nv_dma_map_t *dma_map = NULL;
 
@@ -489,6 +491,7 @@ static NV_STATUS NV_API_CALL nv_dma_map_pages(
     dma_map->contiguous = contig;
     dma_map->cache_type = cache_type;
 
+    NV_DMA_DEV_PRINTF(NV_DBG_ERRORS, dma_dev, "OMNI nv_dma_map_pages page_count = %d, contig = %d\n", page_count, contig);
     if (dma_map->page_count > 1 && !dma_map->contiguous)
     {
         dma_map->mapping.discontig.submap_count = 0;

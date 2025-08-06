@@ -2635,6 +2635,7 @@ nvidia_ioctl(
                 goto done;
             }
 
+            nv_printf(NV_DBG_INFO, "OMNI: numa_memblock_size = %d, memblock_size = %d\n", nvl->numa_memblock_size, api->memblock_size);
             /* numa_memblock_size should only be set once */
             if (nvl->numa_memblock_size == 0)
             {
