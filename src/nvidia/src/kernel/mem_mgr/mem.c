@@ -434,7 +434,7 @@ memConstructCommon_IMPL
         case NVOS32_ATTR2_P2P_GPU_CACHEABLE_YES:
             pGpu = pMemDesc->pGpu;
             SLI_LOOP_START(SLI_LOOP_FLAGS_BC_ONLY | SLI_LOOP_FLAGS_IGNORE_REENTRANCY)
-            memdescSetGpuP2PCacheAttrib(memdescGetMemDescFromGpu(pMemDesc, pGpu), NV_MEMORY_CACHED);
+            memdescSetGpuP2PCacheAttrib(memdescGetMemDescFromGpu(pMemDesc, pGpu), NV_MEMORY_UNCACHED_WEAK);
             SLI_LOOP_END
             break;
         default:
@@ -444,7 +444,7 @@ memConstructCommon_IMPL
         case NVOS32_ATTR2_P2P_GPU_CACHEABLE_DEFAULT:
             pGpu = pMemDesc->pGpu;
             SLI_LOOP_START(SLI_LOOP_FLAGS_BC_ONLY | SLI_LOOP_FLAGS_IGNORE_REENTRANCY)
-            memdescSetGpuP2PCacheAttrib(memdescGetMemDescFromGpu(pMemDesc, pGpu), NV_MEMORY_UNCACHED);
+            memdescSetGpuP2PCacheAttrib(memdescGetMemDescFromGpu(pMemDesc, pGpu), NV_MEMORY_UNCACHED_WEAK);
             SLI_LOOP_END
             break;
     }

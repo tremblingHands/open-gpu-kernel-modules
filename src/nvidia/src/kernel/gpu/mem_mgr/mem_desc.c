@@ -374,7 +374,7 @@ memdescCreate
     pMemDesc->_subDeviceAllocCount = 1;
     pMemDesc->_flags               = Flags;
     pMemDesc->_gpuCacheAttrib      = gpuCacheAttrib;
-    pMemDesc->_gpuP2PCacheAttrib   = NV_MEMORY_UNCACHED;
+    pMemDesc->_gpuP2PCacheAttrib   = NV_MEMORY_UNCACHED_WEAK;
     pMemDesc->Alignment            = Alignment;
     pMemDesc->gfid                 = GPU_GFID_PF;
     pMemDesc->bUsingSuballocator   = NV_FALSE;
