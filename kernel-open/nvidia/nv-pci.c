@@ -749,6 +749,39 @@ nv_pci_probe
         goto err_not_supported;
     }
 
+    //set_dev_node(nvl->dev, 0);
+    //nv_printf(NV_DBG_ERRORS,
+    //          "OMNI modify numanode to %d : PCI:%04x:%02x:%02x.%x\n",
+    //          dev_to_node(nvl->dev), nv->pci_info.domain, nv->pci_info.bus, nv->pci_info.slot,
+    //          PCI_FUNC(pci_dev->devfn));
+    if (nv->pci_info.domain == 3 || nv->pci_info.domain == 6) {
+
+       set_dev_node(nvl->dev, 0);
+       nv_printf(NV_DBG_ERRORS,
+                 "OMNI modify numanode to %d : PCI:%04x:%02x:%02x.%x\n",
+                 dev_to_node(nvl->dev), nv->pci_info.domain, nv->pci_info.bus, nv->pci_info.slot,
+                 PCI_FUNC(pci_dev->devfn));
+    }
+
+    if (nv->pci_info.domain == 9 || nv->pci_info.domain == 12 || nv->pci_info.domain == 11 || nv->pci_info.domain == 14) {
+
+       set_dev_node(nvl->dev, 1);
+       nv_printf(NV_DBG_ERRORS,
+                 "OMNI modify numanode to %d : PCI:%04x:%02x:%02x.%x\n",
+                 dev_to_node(nvl->dev), nv->pci_info.domain, nv->pci_info.bus, nv->pci_info.slot,
+                 PCI_FUNC(pci_dev->devfn));
+    }
+
+    //if (dev_to_node(nvl->dev) == 0) {
+    //    set_dev_node(nvl->dev, 1);
+    //    NV_DEV_PRINTF(NV_DBG_ERRORS, nv, "OMNI set dev0 -> numanode 1\n");
+    //}
+
+    //if (dev_to_node(nvl->dev) == 2) {
+    //    set_dev_node(nvl->dev, 3);
+    //    NV_DEV_PRINTF(NV_DBG_ERRORS, nv, "OMNI set dev2 -> numanode 3\n");
+    //}
+
     nvl->all_mappings_revoked = NV_TRUE;
     nvl->safe_to_mmap = NV_TRUE;
     nvl->gpu_wakeup_callback_needed = NV_TRUE;
@@ -1334,18 +1367,18 @@ struct pci_driver nv_pci_driver = {
 
 void nv_pci_unregister_driver(void)
 {
-    if (NVreg_RegisterPCIDriver == 0)
-    {
-        return;
-    }
+    //if (NVreg_RegisterPCIDriver == 0)
+    //{
+    //    return;
+    //}
     return pci_unregister_driver(&nv_pci_driver);
 }
 
 int nv_pci_register_driver(void)
 {
-    if (NVreg_RegisterPCIDriver == 0)
-    {
-        return 0;
-    }
+    //if (NVreg_RegisterPCIDriver == 0)
+    //{
+    //    return 0;
+    //}
     return pci_register_driver(&nv_pci_driver);
 }

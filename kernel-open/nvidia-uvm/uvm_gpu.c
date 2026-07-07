@@ -1409,6 +1409,7 @@ static NV_STATUS init_parent_gpu(uvm_parent_gpu_t *parent_gpu,
 
     parent_gpu->pci_dev = gpu_platform_info->pci_dev;
     parent_gpu->closest_cpu_numa_node = dev_to_node(&parent_gpu->pci_dev->dev);
+    UVM_ERR_PRINT("OMNI: closest_cpu_numa_node = %d\n", parent_gpu->closest_cpu_numa_node);
     parent_gpu->dma_addressable_start = gpu_platform_info->dma_addressable_start;
     parent_gpu->dma_addressable_limit = gpu_platform_info->dma_addressable_limit;
     parent_gpu->egm.enabled = gpu_info->egmEnabled;
