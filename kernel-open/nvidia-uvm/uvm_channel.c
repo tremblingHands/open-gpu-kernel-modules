@@ -2376,6 +2376,26 @@ static NV_STATUS internal_channel_create(uvm_channel_t *channel)
              uvm_channel_is_lcic(channel) ? "LCIC" : "CE",
              channel->pool->engine_index);
 
+    pr_info("NVRM: CHAN_CREATE: %s type=%s gpfifo_entries=%u "
+            "gpfifo_gpu_va=0x%llx gpput_gpu_va=0x%llx gpget_gpu_va=0x%llx "
+            "gpput_cpu_va=%px gpget_cpu_va=%px "
+            "gpfifo_loc=%s attr=(ADDR_%s CPU=%s GPU=%s) "
+            "gpput_loc=%s attr=(ADDR_%s CPU=%s GPU=%s)\n",
+            channel->name,
+            uvm_channel_pool_type_to_string(channel->pool->pool_type),
+            channel_info->numGpFifoEntries,
+            channel_info->gpFifoGpuVa,
+            channel_info->gpPutGpuVa, channel_info->gpGetGpuVa,
+            (void *)channel_info->gpPut, (void *)channel_info->gpGet,
+            manager->conf.gpfifo_loc == UVM_BUFFER_LOCATION_VID ? "VID" : "SYS",
+            manager->conf.gpfifo_loc == UVM_BUFFER_LOCATION_VID ? "FBMEM" : "SYSMEM",
+            manager->conf.gpfifo_loc == UVM_BUFFER_LOCATION_VID ? "WC" : "WB",
+            manager->conf.gpfifo_loc == UVM_BUFFER_LOCATION_VID ? "CACHED" : "UNCACHED",
+            manager->conf.gpput_loc == UVM_BUFFER_LOCATION_VID ? "VID" : "SYS",
+            manager->conf.gpput_loc == UVM_BUFFER_LOCATION_VID ? "FBMEM" : "SYSMEM",
+            manager->conf.gpput_loc == UVM_BUFFER_LOCATION_VID ? "WC" : "WB",
+            manager->conf.gpput_loc == UVM_BUFFER_LOCATION_VID ? "CACHED" : "UNCACHED");
+
     return NV_OK;
 }
 

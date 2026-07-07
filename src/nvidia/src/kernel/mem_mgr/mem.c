@@ -246,6 +246,17 @@ memCreateMemDesc_IMPL
             memdescSetGpuCacheAttrib(pMemDesc, gpuCacheAttrib);
         }
 
+        NV_PRINTF(LEVEL_FATAL,
+                  "NVRM: MEM_ALLOC: addrSpace=%s size=0x%llx cpuCache=%s gpuCache=%s\n",
+                  (addrSpace == ADDR_FBMEM) ? "FBMEM" :
+                  (addrSpace == ADDR_SYSMEM) ? "SYSMEM" : "OTHER",
+                  length,
+                  (CpuCacheAttrib == NV_MEMORY_CACHED) ? "CACHED" :
+                  (CpuCacheAttrib == NV_MEMORY_UNCACHED) ? "UNCACHED" :
+                  (CpuCacheAttrib == NV_MEMORY_WRITECOMBINED) ? "WRITECOMBINED" : "UNKNOWN",
+                  (gpuCacheAttrib == NV_MEMORY_CACHED) ? "CACHED" :
+                  (gpuCacheAttrib == NV_MEMORY_UNCACHED) ? "UNCACHED" : "UNKNOWN");
+
         *ppMemDesc = pMemDesc;
     }
 

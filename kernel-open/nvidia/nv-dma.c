@@ -90,6 +90,15 @@ static NV_STATUS nv_dma_map_contig(
         return NV_ERR_INVALID_ADDRESS;
     }
 
+    pr_info("NVRM: DMA_MAP: dev=%s pages=%u size=0x%lx cache_type=%s dma_addr=0x%llx\n",
+            dev_name(dma_dev->dev),
+            dma_map->page_count,
+            (unsigned long)PAGE_SIZE * dma_map->page_count,
+            (dma_map->cache_type == NV_MEMORY_CACHED) ? "CACHED" :
+            (dma_map->cache_type == NV_MEMORY_UNCACHED) ? "UNCACHED" :
+            (dma_map->cache_type == NV_MEMORY_WRITECOMBINED) ? "WRITECOMBINED" : "UNKNOWN",
+            *va);
+
     return NV_OK;
 }
 

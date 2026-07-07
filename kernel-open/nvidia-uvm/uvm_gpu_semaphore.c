@@ -231,6 +231,18 @@ static NV_STATUS pool_alloc_page(uvm_gpu_semaphore_pool_t *pool)
     // Verify the GPU can access the semaphore pool.
     UVM_ASSERT(gpu_can_access_semaphore_pool(pool->gpu, pool_page->memory));
 
+    pr_info("NVRM: SEMAPHORE_PAGE: gpu=%s page_size=0x%x sem_per_page=%u "
+            "gpu_va=0x%llx cpu_va=%px "
+            "aperture=%s attr=(ADDR_%s CPU=%s GPU=%s)\n",
+            uvm_gpu_name(pool->gpu),
+            UVM_SEMAPHORE_PAGE_SIZE, UVM_SEMAPHORE_COUNT_PER_PAGE,
+            uvm_rm_mem_get_gpu_uvm_va(pool_page->memory, pool->gpu),
+            uvm_rm_mem_get_cpu_va(pool_page->memory),
+            pool->aperture == UVM_APERTURE_VID ? "VID" : "SYS",
+            pool->aperture == UVM_APERTURE_VID ? "FBMEM" : "SYSMEM",
+            pool->aperture == UVM_APERTURE_VID ? "WC" : "WB",
+            pool->aperture == UVM_APERTURE_VID ? "CACHED" : "UNCACHED");
+
     // All semaphores are initially free
     bitmap_fill(pool_page->free_semaphores, UVM_SEMAPHORE_COUNT_PER_PAGE);
 
@@ -380,6 +392,9 @@ NV_STATUS uvm_gpu_semaphore_pool_create(uvm_gpu_t *gpu, uvm_gpu_semaphore_pool_t
     pool->gpu = gpu;
     pool->aperture = UVM_APERTURE_SYS;
 
+    pr_info("NVRM: SEMAPHORE_POOL: gpu=%s aperture=SYS attr=(ADDR_SYSMEM CPU=WB GPU=UNCACHED) (lazy alloc)\n",
+            uvm_gpu_name(gpu));
+
     *pool_out = pool;
 
     return NV_OK;
@@ -392,8 +407,11 @@ NV_STATUS uvm_gpu_semaphore_secure_pool_create(uvm_gpu_t *gpu, uvm_gpu_semaphore
     UVM_ASSERT(g_uvm_global.conf_computing_enabled);
 
     status = uvm_gpu_semaphore_pool_create(gpu, pool_out);
-    if (status == NV_OK)
+    if (status == NV_OK) {
         (*pool_out)->aperture = UVM_APERTURE_VID;
+        pr_info("NVRM: SEMAPHORE_POOL: gpu=%s aperture=VID attr=(ADDR_FBMEM CPU=WC GPU=CACHED) (lazy alloc)\n",
+                uvm_gpu_name(gpu));
+    }
 
     return status;
 }
