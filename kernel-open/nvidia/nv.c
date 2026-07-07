@@ -5738,24 +5738,35 @@ void NV_API_CALL nv_disallow_runtime_suspend
 
 void NV_API_CALL nv_flush_coherent_cpu_cache_range(nv_state_t *nv, NvU64 cpu_virtual, NvU64 size)
 {
+    if (size == 0)
+        return;
+
 #if NVCPU_IS_AARCH64
-    NvU64 va, cbsize;
-    NvU64 end_cpu_virtual = cpu_virtual + size;
-    
-    nv_printf(NV_DBG_INFO,
-            "Flushing CPU virtual range [0x%llx, 0x%llx)\n",
-            cpu_virtual, end_cpu_virtual);
-
-    cbsize = cache_line_size();
-
-    // Force eviction of any cache lines from the NUMA-onlined region.
-    for (va = cpu_virtual; va < end_cpu_virtual; va += cbsize)
     {
-        asm volatile("dc civac, %0" : : "r" (va): "memory");
-        // Reschedule if necessary to avoid lockup warnings
-        cond_resched();
+        NvU64 va, cbsize;
+        NvU64 end_cpu_virtual = cpu_virtual + size;
+        NvU32 line_count;
+
+        cbsize = cache_line_size();
+        line_count = (NvU32)(size / cbsize);
+
+        pr_info("NVRM: FLUSH: nv_flush_coherent_cpu_cache_range va=[0x%llx, 0x%llx) size=0x%llx lines=%u\n",
+                cpu_virtual, end_cpu_virtual, size, line_count);
+
+        // Force eviction of any cache lines from the NUMA-onlined region.
+        for (va = cpu_virtual; va < end_cpu_virtual; va += cbsize)
+        {
+            asm volatile("dc civac, %0" : : "r" (va): "memory");
+            // Reschedule if necessary to avoid lockup warnings
+            cond_resched();
+        }
+        asm volatile("dsb sy" : : : "memory");
+
+        pr_info("NVRM: FLUSH: nv_flush_coherent_cpu_cache_range DONE lines=%u\n", line_count);
     }
-    asm volatile("dsb sy" : : : "memory");
+#else
+    pr_info("NVRM: FLUSH: nv_flush_coherent_cpu_cache_range SKIP (not AARCH64) va=[0x%llx, 0x%llx) size=0x%llx\n",
+            cpu_virtual, size);
 #endif
 }
 

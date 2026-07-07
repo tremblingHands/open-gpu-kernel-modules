@@ -1039,17 +1039,27 @@ static inline void nv_flush_cache_cpu(void *info)
     if (!nvos_is_chipset_io_coherent())
     {
 #if defined(NV_FLUSH_CACHE_ALL_PRESENT)
+        pr_info("NVRM: FLUSH: nv_flush_cache_cpu calling flush_cache_all() on cpu %d\n",
+                smp_processor_id());
         flush_cache_all();
 #else
         WARN_ONCE(0, "kernel does not provide flush_cache_all()\n");
 #endif
+    }
+    else
+    {
+        pr_info("NVRM: FLUSH: nv_flush_cache_cpu SKIP (IO-coherent) on cpu %d\n",
+                smp_processor_id());
     }
 }
 
 // flush the cache of all cpus
 NV_STATUS NV_API_CALL os_flush_cpu_cache_all(void)
 {
+    pr_info("NVRM: FLUSH: os_flush_cpu_cache_all ENTER io_coherent=%d\n",
+            nvos_is_chipset_io_coherent());
     on_each_cpu(nv_flush_cache_cpu, NULL, 1);
+    pr_info("NVRM: FLUSH: os_flush_cpu_cache_all DONE\n");
     return NV_OK;
 }
 
@@ -1057,6 +1067,7 @@ NV_STATUS NV_API_CALL os_flush_user_cache(void)
 {
     if (!NV_MAY_SLEEP())
     {
+        pr_info("NVRM: FLUSH: os_flush_user_cache SKIP (cannot sleep)\n");
         return NV_ERR_NOT_SUPPORTED;
     }
 
@@ -1065,7 +1076,10 @@ NV_STATUS NV_API_CALL os_flush_user_cache(void)
     // although it is possible. For now, just flush the entire cache to be
     // safe.
     //
+    pr_info("NVRM: FLUSH: os_flush_user_cache ENTER io_coherent=%d\n",
+            nvos_is_chipset_io_coherent());
     on_each_cpu(nv_flush_cache_cpu, NULL, 1);
+    pr_info("NVRM: FLUSH: os_flush_user_cache DONE\n");
     return NV_OK;
 }
 
@@ -1073,11 +1087,13 @@ NV_STATUS NV_API_CALL os_flush_user_cache(void)
 
 NV_STATUS NV_API_CALL os_flush_cpu_cache_all(void)
 {
+    pr_info("NVRM: FLUSH: os_flush_cpu_cache_all SKIP (not AARCH64)\n");
     return NV_ERR_NOT_SUPPORTED;
 }
 
 NV_STATUS NV_API_CALL os_flush_user_cache(void)
 {
+    pr_info("NVRM: FLUSH: os_flush_user_cache SKIP (not AARCH64)\n");
     return NV_ERR_NOT_SUPPORTED;
 }
 
@@ -1085,6 +1101,7 @@ NV_STATUS NV_API_CALL os_flush_user_cache(void)
 
 void NV_API_CALL os_flush_cpu_write_combine_buffer(void)
 {
+    pr_info("NVRM: FLUSH_WCB: enter (caller %pS)\n", _RET_IP_);
 #if defined(NVCPU_X86_64)
     asm volatile("sfence" ::: "memory");
 #elif defined(NVCPU_PPC64LE)

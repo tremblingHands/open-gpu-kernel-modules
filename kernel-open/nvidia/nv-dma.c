@@ -884,6 +884,11 @@ void NV_API_CALL nv_dma_cache_invalidate
 
     if (dma_map->contiguous)
     {
+        pr_info("NVRM: FLUSH: nv_dma_cache_invalidate contiguous dma_addr=0x%llx size=0x%lx pages=%u\n",
+                (unsigned long long)dma_map->mapping.contig.dma_addr,
+                (size_t)PAGE_SIZE * dma_map->page_count,
+                dma_map->page_count);
+
         dma_sync_single_for_device(dma_dev->dev,
                                    dma_map->mapping.contig.dma_addr,
                                    (size_t) PAGE_SIZE * dma_map->page_count,
@@ -896,12 +901,19 @@ void NV_API_CALL nv_dma_cache_invalidate
 
         NV_FOR_EACH_DMA_SUBMAP(dma_map, submap, i)
         {
+            pr_info("NVRM: FLUSH: nv_dma_cache_invalidate sg nents=%u\n",
+                    submap->sgt.orig_nents);
+
             dma_sync_sg_for_device(dma_dev->dev,
                                    submap->sgt.sgl,
                                    submap->sgt.orig_nents,
                                    DMA_FROM_DEVICE);
         }
     }
+
+    pr_info("NVRM: FLUSH: nv_dma_cache_invalidate DONE\n");
+#else
+    pr_info("NVRM: FLUSH: nv_dma_cache_invalidate SKIP (not AARCH64, platform is cache-coherent)\n");
 #endif
 }
 
