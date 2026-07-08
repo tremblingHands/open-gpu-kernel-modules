@@ -192,6 +192,11 @@ static NvU32 uvm_channel_update_progress_with_max(uvm_channel_t *channel,
 
     NvU64 completed_value = uvm_channel_update_completed_value(channel);
 
+    pr_info("NVRM: POLL: uvm_channel_update_progress %s completed=%llu queued=%llu gpu_get=%u cpu_put=%u\n",
+            channel->name, completed_value,
+            channel->tracking_sem.queued_value,
+            channel->gpu_get, channel->cpu_put);
+
     // LCIC channels don't use gpfifo entries after the static schedule is up.
     // They can only have one entry active at a time so use the state of the
     // tracking semaphore to represent progress.
@@ -1548,6 +1553,12 @@ void uvm_channel_end_push(uvm_push_t *push)
     UVM_ASSERT(channel->current_gpfifo_count > 0);
     --channel->current_gpfifo_count;
 
+    pr_info("NVRM: PB_USAGE: END_PUSH %s push_size=0x%x pb_offset=0x%x "
+            "cpu_put=%u -> %u track_val=%llu gpfifo_count=%u\n",
+            channel->name, push_size, entry->pushbuffer_offset,
+            cpu_put, new_cpu_put, entry->tracking_semaphore_value,
+            channel->current_gpfifo_count);
+
     if (uvm_channel_is_proxy(channel)) {
         proxy_channel_submit_work(push, push_size);
     }
@@ -1611,6 +1622,14 @@ static void submit_ctrl_gpfifo(uvm_channel_t *channel, uvm_gpfifo_entry_t *entry
 
     gpfifo_entry = (NvU64*)channel->channel_info.gpFifoEntries + cpu_put;
     *gpfifo_entry = entry->control_value;
+
+    pr_info("NVRM: PB_USAGE: SUBMIT_GPFIFO %s cpu_put=%u -> %u "
+            "gpfifo_gpu_va=0x%llx entry_value=0x%llx "
+            "gpput_gpu_va=0x%llx\n",
+            channel->name, cpu_put, new_cpu_put,
+            channel->channel_info.gpFifoGpuVa + cpu_put * sizeof(NvU64),
+            (unsigned long long)*gpfifo_entry,
+            channel->channel_info.gpPutGpuVa);
 
     // Need to make sure all the GPFIFO entries writes complete before updating
     // GPPUT. We also don't want any reads to be moved after the GPPut write as

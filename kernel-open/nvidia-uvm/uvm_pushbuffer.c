@@ -153,17 +153,23 @@ NV_STATUS uvm_pushbuffer_create(uvm_channel_manager_t *channel_manager, uvm_push
     // Verify the GPU can access the pushbuffer.
     UVM_ASSERT((uvm_pushbuffer_get_gpu_va_base(pushbuffer) + UVM_PUSHBUFFER_SIZE - 1) < gpu->parent->max_host_va);
 
+{
+    void *cpu_va = uvm_rm_mem_get_cpu_va(pushbuffer->memory);
+    struct page *page = vmalloc_to_page(cpu_va);
+    NvU64 phys = page ? page_to_phys(page) : 0;
+
     pr_info("NVRM: PB_CREATE: gpu=%s size=0x%x chunks=%d chunk_size=0x%x "
-            "gpu_va=0x%llx cpu_va=%px "
+            "gpu_va=0x%llx cpu_va=%px phys=0x%llx "
             "loc=%s attr=(ADDR_%s CPU=%s GPU=%s)\n",
             uvm_gpu_name(gpu),
             UVM_PUSHBUFFER_SIZE, UVM_PUSHBUFFER_CHUNKS, UVM_PUSHBUFFER_CHUNK_SIZE,
             uvm_pushbuffer_get_gpu_va_base(pushbuffer),
-            uvm_rm_mem_get_cpu_va(pushbuffer->memory),
+            cpu_va, phys,
             channel_manager->conf.pushbuffer_loc == UVM_BUFFER_LOCATION_VID ? "VID" : "SYS",
             channel_manager->conf.pushbuffer_loc == UVM_BUFFER_LOCATION_VID ? "FBMEM" : "SYSMEM",
             channel_manager->conf.pushbuffer_loc == UVM_BUFFER_LOCATION_VID ? "WC" : "WB",
             channel_manager->conf.pushbuffer_loc == UVM_BUFFER_LOCATION_VID ? "CACHED" : "UNCACHED");
+}
 
     bitmap_fill(pushbuffer->idle_chunks, UVM_PUSHBUFFER_CHUNKS);
     bitmap_fill(pushbuffer->available_chunks, UVM_PUSHBUFFER_CHUNKS);
@@ -347,6 +353,13 @@ NV_STATUS uvm_pushbuffer_begin_push(uvm_pushbuffer_t *pushbuffer, uvm_push_t *pu
 
     push->begin = chunk_get_next_push_start_addr(pushbuffer, chunk);
     push->next = push->begin;
+
+    pr_info("NVRM: PB_USAGE: BEGIN_PUSH gpu=%s channel=%s chunk=%td offset=0x%x push_begin_gpu_va=0x%llx\n",
+            uvm_gpu_name(pushbuffer->channel_manager->gpu),
+            push->channel->name,
+            chunk - pushbuffer->chunks,
+            uvm_pushbuffer_get_offset_for_push(pushbuffer, push),
+            uvm_pushbuffer_get_gpu_va_for_push(pushbuffer, push));
 
     return NV_OK;
 }

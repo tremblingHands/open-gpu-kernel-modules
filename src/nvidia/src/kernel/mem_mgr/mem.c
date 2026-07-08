@@ -247,10 +247,10 @@ memCreateMemDesc_IMPL
         }
 
         NV_PRINTF(LEVEL_FATAL,
-                  "NVRM: MEM_ALLOC: addrSpace=%s size=0x%llx cpuCache=%s gpuCache=%s\n",
+                  "NVRM: MEM_ALLOC: addrSpace=%s size=0x%llx FBOffset=0x%llx cpuCache=%s gpuCache=%s\n",
                   (addrSpace == ADDR_FBMEM) ? "FBMEM" :
                   (addrSpace == ADDR_SYSMEM) ? "SYSMEM" : "OTHER",
-                  length,
+                  length, FBOffset,
                   (CpuCacheAttrib == NV_MEMORY_CACHED) ? "CACHED" :
                   (CpuCacheAttrib == NV_MEMORY_UNCACHED) ? "UNCACHED" :
                   (CpuCacheAttrib == NV_MEMORY_WRITECOMBINED) ? "WRITECOMBINED" : "UNKNOWN",

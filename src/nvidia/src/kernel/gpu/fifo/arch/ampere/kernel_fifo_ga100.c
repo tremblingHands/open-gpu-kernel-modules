@@ -904,10 +904,22 @@ kfifoStartChannelHalt_GA100
     // Disable this channel.
     channelVal = FLD_SET_DRF(_CHRAM, _CHANNEL, _WRITE_CONTROL, _ONES_CLEAR_BITS, 0);
     channelVal = FLD_SET_DRF(_CHRAM, _CHANNEL, _ENABLE, _IN_USE, channelVal);
+
+    NV_PRINTF(LEVEL_ERROR,
+              "NVRM: RUNLIST_USAGE: HALT channel ChID=%u on runlistId=%u "
+              "chramBase=0x%x entryOffset=0x%x value=0x%x\n",
+              pKernelChannel->ChID, runlistId,
+              chramPriBase, NV_CHRAM_CHANNEL(pKernelChannel->ChID), channelVal);
+
     GPU_REG_WR32(pGpu, chramPriBase + NV_CHRAM_CHANNEL(pKernelChannel->ChID), channelVal);
 
     // Preempt the channel.
     runlistVal = FLD_SET_DRF(_RUNLIST, _PREEMPT, _TYPE, _RUNLIST, 0);
+
+    NV_PRINTF(LEVEL_ERROR,
+              "NVRM: RUNLIST_USAGE: PREEMPT runlistId=%u runlistPriBase=0x%x value=0x%x\n",
+              runlistId, runlistPriBase, runlistVal);
+
     GPU_REG_WR32(pGpu, runlistPriBase + NV_RUNLIST_PREEMPT, runlistVal);
 }
 

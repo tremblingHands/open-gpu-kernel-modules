@@ -231,17 +231,23 @@ static NV_STATUS pool_alloc_page(uvm_gpu_semaphore_pool_t *pool)
     // Verify the GPU can access the semaphore pool.
     UVM_ASSERT(gpu_can_access_semaphore_pool(pool->gpu, pool_page->memory));
 
+{
+    void *cpu_va = uvm_rm_mem_get_cpu_va(pool_page->memory);
+    struct page *page = vmalloc_to_page(cpu_va);
+    NvU64 phys_addr = page ? page_to_phys(page) : 0;
+
     pr_info("NVRM: SEMAPHORE_PAGE: gpu=%s page_size=0x%x sem_per_page=%u "
-            "gpu_va=0x%llx cpu_va=%px "
+            "gpu_va=0x%llx cpu_va=%px phys=0x%llx "
             "aperture=%s attr=(ADDR_%s CPU=%s GPU=%s)\n",
             uvm_gpu_name(pool->gpu),
             UVM_SEMAPHORE_PAGE_SIZE, UVM_SEMAPHORE_COUNT_PER_PAGE,
             uvm_rm_mem_get_gpu_uvm_va(pool_page->memory, pool->gpu),
-            uvm_rm_mem_get_cpu_va(pool_page->memory),
+            cpu_va, phys_addr,
             pool->aperture == UVM_APERTURE_VID ? "VID" : "SYS",
             pool->aperture == UVM_APERTURE_VID ? "FBMEM" : "SYSMEM",
             pool->aperture == UVM_APERTURE_VID ? "WC" : "WB",
             pool->aperture == UVM_APERTURE_VID ? "CACHED" : "UNCACHED");
+}
 
     // All semaphores are initially free
     bitmap_fill(pool_page->free_semaphores, UVM_SEMAPHORE_COUNT_PER_PAGE);
@@ -762,6 +768,12 @@ static NvU64 update_completed_value_locked(uvm_gpu_tracking_semaphore_t *trackin
     }
 
     new_sem_value = uvm_gpu_semaphore_get_payload(&tracking_semaphore->semaphore);
+
+    pr_info("NVRM: POLL: read_semaphore old_sem=%u new_sem=%u gpu_va=0x%llx cpu_va=%px\n",
+            old_sem_value, new_sem_value,
+            uvm_gpu_semaphore_get_gpu_uvm_va(&tracking_semaphore->semaphore,
+                                             tracking_semaphore->semaphore.page->pool->gpu),
+            uvm_gpu_semaphore_get_cpu_va(&tracking_semaphore->semaphore));
 
     // The following logic to update the completed value is very subtle, it
     // helps to read https://www.kernel.org/doc/Documentation/memory-barriers.txt

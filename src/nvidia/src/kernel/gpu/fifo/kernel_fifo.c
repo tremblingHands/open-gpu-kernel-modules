@@ -2583,6 +2583,13 @@ kfifoGetRunlistBufInfo_IMPL
     *pSize = (NvU64)runlistEntrySize * maxRunlistEntries * runlistSizeMultiplier;
 
     *pAlignment = NVBIT64(kfifoRunlistGetBaseShift_HAL(pKernelFifo));
+
+    NV_PRINTF(LEVEL_ERROR,
+              "NVRM: RUNLIST_BUF_INFO: runlistId=%u entrySize=%u maxEntries=%u "
+              "multiplier=%u totalSize=0x%llx alignment=0x%llx bTsg=%u\n",
+              runlistId, runlistEntrySize, maxRunlistEntries, runlistSizeMultiplier,
+              *pSize, *pAlignment, bTsgSupported);
+
     return NV_OK;
 }
 
@@ -2707,6 +2714,15 @@ kfifoRunlistAllocBuffers_IMPL
             DBG_BREAKPOINT();
             goto failed;
         }
+
+        NV_PRINTF(LEVEL_ERROR,
+                  "NVRM: RUNLIST_BUF_ALLOC: runlistId=%u buffer[%u] size=0x%llx "
+                  "aperture=%s attr=%s bHWRL=%u\n",
+                  runlistId, counter, runlistSz,
+                  aperture == ADDR_FBMEM ? "FBMEM" : "SYSMEM",
+                  attr == NV_MEMORY_UNCACHED ? "UNCACHED" :
+                  attr == NV_MEMORY_WRITECOMBINED ? "WRITECOMBINED" : "UNKNOWN",
+                  bHWRL);
 
         // If flag is set then allocate runlist from ctx buf pool
         if (allocFlags & MEMDESC_FLAGS_OWNED_BY_CTX_BUF_POOL)

@@ -354,6 +354,12 @@ NV_STATUS uvm_push_wait(uvm_push_t *push)
 
     uvm_push_get_tracker_entry(push, &entry);
 
+    pr_info("NVRM: POLL: uvm_push_wait %s begin track_val=%llu — "
+            "CPU will poll semaphore gpu_va=0x%llx until GPU completes\n",
+            push->channel->name,
+            push->channel->tracking_sem.queued_value,
+            uvm_channel_tracking_semaphore_get_gpu_va(push->channel));
+
     return uvm_tracker_wait_for_entry(&entry);
 }
 

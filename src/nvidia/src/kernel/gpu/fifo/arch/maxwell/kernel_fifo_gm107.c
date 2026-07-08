@@ -449,6 +449,14 @@ kfifoRunlistSetId_GM107
 
     kchannelSetRunlistId(pKernelChannel, runlistId);
     kchannelSetRunlistSet(pGpu, pKernelChannel, NV_TRUE);
+
+    NV_PRINTF(LEVEL_ERROR,
+              "NVRM: RUNLIST_USAGE: BIND channel ChID=%u to runlistId=%u "
+              "(TSG=%d engineType=0x%x) — GPU Esched will now scan this channel in Runlist Buffer\n",
+              pKernelChannel->ChID, runlistId,
+              (pKernelChannel->pKernelChannelGroupApi != NULL),
+              kchannelGetEngineType(pKernelChannel));
+
     return NV_OK;
 }
 
