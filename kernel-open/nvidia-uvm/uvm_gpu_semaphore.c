@@ -168,6 +168,18 @@ static void pool_page_free_buffers(uvm_gpu_semaphore_pool_page_t *page)
     page->conf_computing.encrypted_payload_memory = NULL;
 }
 
+static int __uvm_semaphore_pte_set_nc(pte_t *pte, unsigned long addr, void *data)
+{
+    (void)addr; (void)data;
+#if defined(NVCPU_AARCH64)
+    pte_val(*pte) = (pte_val(*pte) & ~PTE_ATTRINDX_MASK)
+                  | PTE_ATTRINDX(MT_NORMAL_NC);
+#elif defined(NVCPU_X86_64)
+    pte_val(*pte) = pte_val(*pte) | _PAGE_PCD;
+#endif
+    return 0;
+}
+
 static NV_STATUS pool_page_alloc_buffers(uvm_gpu_semaphore_pool_page_t *page)
 {
     NV_STATUS status;
@@ -230,6 +242,16 @@ static NV_STATUS pool_alloc_page(uvm_gpu_semaphore_pool_t *pool)
 
     // Verify the GPU can access the semaphore pool.
     UVM_ASSERT(gpu_can_access_semaphore_pool(pool->gpu, pool_page->memory));
+
+    // Change CPU mapping from WB to NC so polling reads always hit memory
+    {
+        void *sem_va = uvm_rm_mem_get_cpu_va(pool_page->memory);
+        struct mm_struct *mm = current->mm ?: current->active_mm;
+        apply_to_page_range(mm, (unsigned long)sem_va, PAGE_SIZE,
+                            __uvm_semaphore_pte_set_nc, NULL);
+        flush_tlb_kernel_range((unsigned long)sem_va,
+                                (unsigned long)sem_va + PAGE_SIZE);
+    }
 
     // All semaphores are initially free
     bitmap_fill(pool_page->free_semaphores, UVM_SEMAPHORE_COUNT_PER_PAGE);
